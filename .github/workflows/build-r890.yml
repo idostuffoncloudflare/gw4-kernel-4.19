@@ -58,7 +58,7 @@ jobs:
           mkdir -p /tmp/r890-artifact
           cp /tmp/out/arch/arm64/boot/Image /tmp/r890-artifact/
           cp /tmp/out/arch/arm64/boot/dts/exynos/s5e5515_nocp.dtb /tmp/r890-artifact/
-          cp /tmp/out/arch/arm64/boot/dts/exynos/exynos5515-wisebl_na_open_*.dtbo /tmp/r890-artifact/
+          cp /tmp/out/arch/arm64/boot/dts/samsung/exynos5515-wisebl_na_open_*.dtbo /tmp/r890-artifact/
           cp /tmp/out/.config /tmp/r890-artifact/config
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
