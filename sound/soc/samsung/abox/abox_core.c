@@ -424,7 +424,7 @@ int abox_core_download_firmware(void)
 
 			abox_info(dev, "%s: download %s\n", __func__, fw->name);
 			left = fw->offset + fw->firmware->size;
-			abox_info(dev, "area(%lu), offset(%lu), size(%lu)\n", 
+			abox_info(dev, "area(%u), offset(%u), size(%zu)\n",
 					fw->area, fw->offset, fw->firmware->size);
 			switch (fw->area) {
 			default:
