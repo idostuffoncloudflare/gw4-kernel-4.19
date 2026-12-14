@@ -1673,7 +1673,7 @@ int vts_set_dmicctrl(
 					7, VTS_DMIC_SYS_SEL_OFFSET);
 				set_bits(ctrl_dmicif, data->syssel_rate,
 					VTS_DMIC_SYS_SEL_OFFSET);
-				vts_dev_info(dev, "%s DMIC IF SYS_SEL : %d\n",
+				vts_dev_info(dev, "%s DMIC IF SYS_SEL : %lu\n",
 					__func__, data->syssel_rate);
 			}
 
@@ -1914,7 +1914,7 @@ static irqreturn_t vts_voice_triggered_handler(int irq, void *dev_id)
 		id[0] >>= 28;
 		data->kw_length = id[1];
 
-		vts_dev_info(dev, "VTS triggered: id = %u, score = %u\n", id, score);
+		vts_dev_info(dev, "VTS triggered: id = %u, score = %u\n", id[0], score);
 		vts_dev_info(dev, "VTS triggered: frame_count = %u, kw_length = %u\n",
 			     frame_count, data->kw_length);
 
@@ -3457,8 +3457,7 @@ static int samsung_vts_probe(struct platform_device *pdev)
 	data->sicd_base = samsung_vts_membase_request_and_map(pdev,
 		"sicd-base", "sicd-size");
 	if (IS_ERR(data->sicd_base)) {
-		vts_dev_warn(dev, "sicd is not support\n",
-			"vtsfw_version");
+		vts_dev_warn(dev, "sicd is not support\n");
 		data->sicd_base = NULL;
 	}
 

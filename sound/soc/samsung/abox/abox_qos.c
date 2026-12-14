@@ -150,6 +150,7 @@ static unsigned int abox_qos_target(struct abox_qos *qos)
 	case ABOX_PM_QOS_MIN:
 		return abox_qos_target_min(qos);
 	}
+	return 0;
 }
 
 static void abox_qos_apply(struct abox_qos *qos)

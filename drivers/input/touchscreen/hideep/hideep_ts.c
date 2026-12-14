@@ -2806,7 +2806,7 @@ static int hideep_load_fw(struct hideep_t *ts, int update_type, const char *file
 					ts->p_data->img_version_of_ic[1] == dwz_info.model_name[5] &&
 					ts->p_data->img_version_of_ic[2] == (dwz_info.module_id & 0xFF))) {
 					if (ts->p_data->img_version_of_ic[3] >= dwz_info.release_ver) {
-						input_info(true, &ts->client->dev, "%s: img version: %02X%02X%02X%02X/%08X exit\n",
+						input_info(true, &ts->client->dev, "%s: img version: %02X%02X%02X%02X exit\n",
 							__func__, ts->p_data->img_version_of_ic[0], ts->p_data->img_version_of_ic[1],
 							ts->p_data->img_version_of_ic[2], ts->p_data->img_version_of_ic[3]);
 						error = 0;
@@ -2997,25 +2997,25 @@ static int hideep_init_resolution(struct hideep_t *ts)
 
 	ret = hideep_i2c_read(ts, 0x0028, (u8 *)&x_res, sizeof(u16));
 	if (ret) {
-		input_err(true, &ts->client->dev, "%s: fail to read x resolution\n", __func__, ret);
+		input_err(true, &ts->client->dev, "%s: fail to read x resolution: %d\n", __func__, ret);
 		goto err;
 	}
 
 	ret = hideep_i2c_read(ts, 0x002A, (u8 *)&y_res, sizeof(u16));
 	if (ret) {
-		input_err(true, &ts->client->dev, "%s: fail to read y resolution\n", __func__, ret);
+		input_err(true, &ts->client->dev, "%s: fail to read y resolution: %d\n", __func__, ret);
 		goto err;
 	}
 
 	ret = hideep_i2c_read(ts, 0x0048, (u8 *)&w_max, sizeof(u16));
 	if (ret) {
-		input_err(true, &ts->client->dev, "%s: fail to read w max\n", __func__, ret);
+		input_err(true, &ts->client->dev, "%s: fail to read w max: %d\n", __func__, ret);
 		goto err;
 	}
 
 	ret = hideep_i2c_read(ts, 0x004A, (u8 *)&z_max, sizeof(u16));
 	if (ret) {
-		input_err(true, &ts->client->dev, "%s: fail to read z max\n", __func__, ret);
+		input_err(true, &ts->client->dev, "%s: fail to read z max: %d\n", __func__, ret);
 		goto err;
 	}
 
