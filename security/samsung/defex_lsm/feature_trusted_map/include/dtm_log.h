@@ -36,8 +36,8 @@ extern noinline void dtm_report_violation(const char *feature_code,
 extern void dtm_debug_call(const char *where, struct dtm_context *context);
 
 #else
-#define DTM_DEBUG(mode, format, ...) (0)
-#define DTM_DEBUG_CALL(message, context) (0)
+#define DTM_DEBUG(mode, format, ...) ((void)0)
+#define DTM_DEBUG_CALL(message, context) ((void)0)
 #endif /* DEFEX_DEBUG_ENABLE */
 
 #endif /* _INCLUDE_DTM_LOG_H */
