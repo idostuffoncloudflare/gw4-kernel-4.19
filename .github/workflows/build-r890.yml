@@ -16,9 +16,13 @@ jobs:
         with:
           persist-credentials: false
       - name: Install build dependencies
+        timeout-minutes: 10
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu bc libssl-dev flex bison libelf-dev
+          sudo sed -i "s|http://azure.archive.ubuntu.com/ubuntu|http://archive.ubuntu.com/ubuntu|g" /etc/apt/sources.list
+          sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 install -y gcc-aarch64-linux-gnu bc libssl-dev flex bison libelf-dev
       - name: Configure
         run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=aarch64-linux-gnu-gcc r890_defconfig
       - name: Build kernel and device trees
