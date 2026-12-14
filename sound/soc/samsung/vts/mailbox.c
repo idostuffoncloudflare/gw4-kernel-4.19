@@ -43,13 +43,13 @@ void mailbox_print_sfr(const struct platform_device *pdev)
 {
 	struct mailbox_data *data = platform_get_drvdata(pdev);
 	dev_info(&pdev->dev, "%s\n", __func__);
-	dev_info(&pdev->dev, "MCUCTRL MIF_INIT IS_VER\n", __func__);
+	dev_info(&pdev->dev, "MCUCTRL MIF_INIT IS_VER\n");
 	dev_info(&pdev->dev, "0x%x 0x%x 0x%x\n",
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_MCUCTRL)),
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_MIF_INIT)),
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_IS_VERSION)));
 
-	dev_info(&pdev->dev, "GR0 CR0 MR0 SR0\n", __func__);
+	dev_info(&pdev->dev, "GR0 CR0 MR0 SR0\n");
 	dev_info(&pdev->dev, "0x%x 0x%x 0x%x 0x%x 0x%x\n",
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_INTGR0)),
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_INTCR0)),
@@ -57,7 +57,7 @@ void mailbox_print_sfr(const struct platform_device *pdev)
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_INTSR0)),
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_INTMSR0)));
 
-	dev_info(&pdev->dev, "GR1 CR1 MR1 SR1\n", __func__);
+	dev_info(&pdev->dev, "GR1 CR1 MR1 SR1\n");
 	dev_info(&pdev->dev, "0x%x 0x%x 0x%x 0x%x 0x%x\n",
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_INTGR1)),
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_INTCR1)),
@@ -65,7 +65,7 @@ void mailbox_print_sfr(const struct platform_device *pdev)
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_INTSR1)),
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_INTMSR1)));
 
-	dev_info(&pdev->dev, "ISSR0 ~ 5\n", __func__);
+	dev_info(&pdev->dev, "ISSR0 ~ 5\n");
 	dev_info(&pdev->dev, "0x%x 0x%x 0x%x 0x%x 0x%x 0x%x\n",
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_ISSR0)),
 			readl_relaxed((volatile void *)(data->sfr_base + MAILBOX_ISSR1)),

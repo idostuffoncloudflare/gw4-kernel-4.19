@@ -1343,7 +1343,7 @@ static int abox_rdma_progress(struct abox_dma_data *data)
 	unsigned int val = 0;
 
 	regmap_read(data->abox_data->regmap, ABOX_RDMA_STATUS(data->id), &val);
-	abox_info(data->dev, "abox ABOX_RDMA_STATUS(0x%lu), id(%d)\n",
+	abox_info(data->dev, "abox ABOX_RDMA_STATUS(0x%x), id(%d)\n",
 			readl_phys(0x13a50000 + ABOX_RDMA_STATUS(data->id)), data->id);
 
 	return !!(val & ABOX_RDMA_PROGRESS_MASK);
@@ -1370,7 +1370,7 @@ static void abox_rdma_disable_barrier(struct device *dev,
 			cond_resched();
 			continue;
 		}
-		abox_info(dev, "abox r_disable lck(%u), timeout(%u)\n",
+		abox_info(dev, "abox r_disable lck(%llu), timeout(%llu)\n",
 				local_clock(), timeout);
 		dev_warn_ratelimited(dev, "RDMA disable timeout\n");
 		abox_dbg_dump_simple(dev, abox_data, "RDMA disable timeout");
