@@ -2357,7 +2357,7 @@ static inline bool is_too_low_file(void)
        return pgdatfile < low_threshold;
 }
 
-inline bool need_memory_boosting(void)
+bool need_memory_boosting(void)
 {
 	if (time_after(jiffies, last_mode_change + MEM_BOOST_MAX_TIME))
 		mem_boost_mode = NO_BOOST;

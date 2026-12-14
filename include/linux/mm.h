@@ -3098,7 +3098,7 @@ extern void record_memsize_reserved(const char *name, phys_addr_t base,
 				    bool reusable);
 extern void record_memsize_memory_hole(void);
 
-extern inline bool need_memory_boosting(void);
+extern bool need_memory_boosting(void);
 
 extern bool ion_account_print_usage(void);
 #endif /* __KERNEL__ */

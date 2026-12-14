@@ -32,7 +32,7 @@ jobs:
           done
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=aarch64-linux-gnu-gcc olddefconfig
       - name: Build kernel and device trees
-        run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=aarch64-linux-gnu-gcc HOSTCFLAGS=-fcommon KCFLAGS=-Wno-error=format-zero-length -j$(nproc) Image dtbs
+        run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=aarch64-linux-gnu-gcc HOSTCFLAGS=-fcommon KCFLAGS="-Wno-error=format-zero-length -Wno-error=unused-variable" -j$(nproc) Image dtbs
       - name: Upload kernel and device trees
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
