@@ -1,95 +1,112 @@
-name: One UI 6 firmware port (blocked draft)
+name: Build experimental R890 One UI 6 firmware
 on:
+  push:
+    branches: [firmware-ci-preflight]
+    paths:
+      - .github/workflows/build-oneui6-r890.yml
+      - .ci/**
   workflow_dispatch:
-    inputs:
-      r870_ap_url:
-        description: Direct HTTPS URL of extracted R870XXU1IYI1 AP tar.md5
-        required: true
-        type: string
-      r870_ap_sha256:
-        description: SHA256 of that AP tar.md5
-        required: true
-        type: string
-      r890_super_url:
-        description: Direct HTTPS URL of decompressed R890XXS2JZG3 super.img
-        required: true
-        type: string
-      r890_super_sha256:
-        description: SHA256 of that super.img
-        required: true
-        type: string
 permissions:
   contents: read
+  actions: read
 jobs:
   build:
-    # Deliberately disabled pending the R890 integration described in
-    # ONEUI6-BUILD-BLOCKERS.md. MODEL=R870 alone does not port the firmware.
-    if: ${{ false }}
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
-      MODEL: R870
+      MODEL: R890
+      PREINITDEVICE: mmcblk0p33
+      PYTHONUNBUFFERED: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check out the actual firmware build system
+      - name: Check out pinned firmware builder
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: NoszonyLab/gw4-oneui6-downgrade
           ref: 02a81dae857c545ea920e3dc48d7d3f06ccccbc9
           path: firmware-builder
           persist-credentials: false
-      - name: Install host dependencies
+      - name: Install host tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y podman curl unzip tar git lz4 e2fsprogs python3 android-sdk-libsparse-utils
-          # lpunpack must additionally be supplied from a pinned, reviewed
-          # build: installing Podman alone does not provide it.
-          command -v lpunpack
+          sudo apt-get install -y podman curl unzip tar git lz4 e2fsprogs python3 android-sdk-libsparse-utils device-tree-compiler
+          curl -fL --retry 3 https://raw.githubusercontent.com/unix3dgforce/lpunpack/c59b8f3b069c5a8aa438a049fa4a091177172434/lpunpack.py -o "$RUNNER_TEMP/lpunpack.py"
+          echo "600d1cab2fc7de5127fb287f4e2791718db54efb1102d0f365db0d3ec1ccf62e  $RUNNER_TEMP/lpunpack.py" | sha256sum -c -
+          { echo '#!/usr/bin/python3'; cat "$RUNNER_TEMP/lpunpack.py"; } | sudo tee /usr/local/bin/lpunpack >/dev/null
+          sudo chmod 755 /usr/local/bin/lpunpack
+          python3 .ci/prepare-r890-builder.py firmware-builder
           df -h .
-      - name: Download and verify prepared firmware inputs
-        working-directory: firmware-builder
-        env:
-          AP_URL: ${{ inputs.r870_ap_url }}
-          AP_SHA256: ${{ inputs.r870_ap_sha256 }}
-          SUPER_URL: ${{ inputs.r890_super_url }}
-          SUPER_SHA256: ${{ inputs.r890_super_sha256 }}
+          # Fail early instead of exhausting disk during firmware extraction.
+          test "$(df --output=avail -B1 . | tail -1)" -gt 24000000000
+      - name: Download verified R870 One UI 6 AP input
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: r870-iyi1-ap-input
+          path: inputs/r870
+          run-id: 49415919841
+          github-token: ${{ github.token }}
+      - name: Download verified R890 JZG3 donor
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: r890-jzg3-super-input
+          path: inputs/r890
+          run-id: 49415919841
+          github-token: ${{ github.token }}
+      - name: Verify inputs and prepare R890 trustlets
         run: |
-          [[ "$AP_SHA256" =~ ^[0-9a-fA-F]{64}$ ]]
-          [[ "$SUPER_SHA256" =~ ^[0-9a-fA-F]{64}$ ]]
-          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' "$AP_URL" -o AP_R870XXU1IYI1_input.tar.md5
-          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' "$SUPER_URL" -o super.img
-          printf '%s  %s\n' "$AP_SHA256" AP_R870XXU1IYI1_input.tar.md5 "$SUPER_SHA256" super.img | sha256sum -c -
-          curl --fail --location --retry 3 https://github.com/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk -o Magisk-v31.1.apk
-          # Pin and verify the official APK checksum before enabling this job.
-      - name: Build tools, kernel, firmware and images
+          (cd inputs/r870 && sha256sum -c SHA256SUMS)
+          (cd inputs/r890 && sha256sum -c SHA256SUMS)
+          mkdir -p firmware-builder/work/donor-vendor
+          donor=$(find inputs/r890 -type f -name super.img)
+          test -n "$donor"
+          lpunpack -p vendor "$donor" firmware-builder/work/donor-vendor
+          python3 .ci/prepare-trustlets.py firmware-builder/work/donor-vendor/vendor.img firmware-builder
+          # This validates against the reference extracted from the checksummed
+          # R890 donor, rather than an unrelated R870 trustlet manifest.
+          (cd firmware-builder && ./build.sh trustlets work/donor-vendor/vendor.img)
+          # The original donor remains available as the input-run artifact.
+          rm -- "$donor"
+      - name: Download and verify Magisk v31.1
         working-directory: firmware-builder
         run: |
-          # Before enabling: integrate fork source pin, R890 defconfig,
-          # R890 DTB/DTBO assembly, and the verified R890 trustlet manifest.
-          # The unmodified sequence below builds an R870 base, not R890.
+          curl -fL --retry 3 https://github.com/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk -o Magisk-v31.1.apk
+          echo '89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7  Magisk-v31.1.apk' | sha256sum -c -
+      - name: Build original Clang toolchain and full R890 kernel
+        working-directory: firmware-builder
+        run: |
           ./build.sh tools Magisk-v31.1.apk
           ./build.sh toolchain
           ./build.sh source
           ./build.sh kernel
-          ./build.sh firmware AP_R870XXU1IYI1_input.tar.md5
-          ./build.sh trustlets super.img
-          ./build.sh magisk Magisk-v31.1.apk
-          ./build.sh images work/magisk_patched.img
-      - name: Stage firmware output
+      - name: Assemble firmware with R890 DTBO and modules
         working-directory: firmware-builder
         run: |
+          mapfile -t aps < <(find ../inputs/r870 -type f -name 'AP_R870XXU1IYI1_*.tar.md5')
+          test "${#aps[@]}" -eq 1
+          ./build.sh firmware "${aps[0]}"
+          ./build.sh magisk Magisk-v31.1.apk
+          ./build.sh images work/magisk_patched.img
+      - name: Validate output images
+        run: python3 .ci/validate-r890-images.py firmware-builder
+      - name: Stage image artifacts and provenance
+        run: |
           mkdir -p output
-          cp work/images/{boot,dtbo,vbmeta,vbmeta_system}.img output/
-          cp work/fw/{super,metadata,userdata}.img output/
-          cd output
-          sha256sum *.img > SHA256SUMS
-      - name: Upload experimental firmware images
+          # Hard links avoid duplicating multi-gigabyte images on the runner.
+          ln firmware-builder/work/images/{boot,dtbo,vbmeta,vbmeta_system}.img output/
+          ln firmware-builder/work/fw/{super,metadata,userdata}.img output/
+          cp firmware-builder/overlay/trustlets-R890XXS2JZG3.sha256 output/
+          cp firmware-builder/kernel/source.txt output/kernel-source.txt
+          cp firmware-builder/work/out/.config output/kernel.config
+          cp firmware-builder/work/out/Module.symvers output/
+          cp FIRMWARE-STATUS.md output/README.md
+          (cd output && sha256sum *.img > SHA256SUMS)
+      - name: Upload experimental firmware
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: oneui6-r890-experimental
-          path: firmware-builder/output/
+          name: r890-oneui6-experimental
+          path: output/
           compression-level: 1
           retention-days: 3
           if-no-files-found: error
