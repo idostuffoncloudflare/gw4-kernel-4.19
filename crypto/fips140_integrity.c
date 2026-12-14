@@ -15,7 +15,7 @@
 #ifdef __clang__
 #define FIPS_NO_OPT __attribute__((optnone))
 #else
-#define FIPS_NO_OPT __attribute__((optimize("O0"), noinline))
+#define FIPS_NO_OPT __attribute__((optimize("O0"), __noinline__))
 #endif
 
 /*
