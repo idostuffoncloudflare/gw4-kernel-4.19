@@ -29,8 +29,9 @@ Implemented:
 
 Remaining hardware validation:
 The userspace now comes from the official R890XXU1IYI1 AP rather than R870.
-The older R890 userspace with the newer boot chain still needs on-watch tests. Partition dimensions
-and Magisk preinit mapping mmcblk0p33 remain inherited assumptions until
-checked on the watch. Passing CI is not evidence all hardware works.
+The older R890 userspace with the newer boot chain still needs on-watch tests. The exact R890 JZG3 PIT now confirms boot/DTBO/vbmeta/metadata/super
+dimensions and CACHE identifier 33, consistent with mmcblk0p33. The derived
+partition table and source hash are in R890-PARTITIONS.json. Live mapping and
+userdata capacity still need on-watch confirmation. Passing CI is not evidence all hardware works.
 Boot logs and tests of display/touch/bezel, sensors, Wi-Fi/Bluetooth, audio,
 charging and suspend are required. See FIRMWARE-STATUS.md in the output.

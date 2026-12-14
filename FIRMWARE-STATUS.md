@@ -11,8 +11,10 @@ ramdisk overlay. DTBO is taken from the exact R890 One UI 6 AP and validated aga
 
 No flashing occurs in CI. Images include metadata and factory userdata; these
 are not a data-preserving upgrade. Do not install from this README alone.
-The R890 partition sizes and Magisk
-pre-init mapping (assumed mmcblk0p33) still require device verification. Boot,
+The R890 JZG3 PIT confirms the boot/DTBO/vbmeta/metadata/super sizes used
+by the builder and identifies partition 33 as CACHE, consistent with the
+Magisk pre-init setting mmcblk0p33. Live block-device mapping and userdata
+capacity still need device verification. See R890-PARTITIONS.json. Boot,
 Wi-Fi, Bluetooth, display, touchscreen, rotating bezel, sensors, audio,
 charging and suspend require actual hardware testing and boot logs.
 

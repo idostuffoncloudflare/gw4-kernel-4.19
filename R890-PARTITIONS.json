@@ -1,0 +1,254 @@
+{
+  "firmware": "R890XXS2JZG3",
+  "source": "Samsung FUS CSC archive WISEBL_NA_OPEN.pit",
+  "pit_sha256": "bbd0cb1f20951789adeb599f55f25c2f7785cabae30df22ae2d7fc08992e800f",
+  "sector_size_bytes": 512,
+  "partitions": {
+    "BOOTLOADER": {
+      "identifier": 80,
+      "start_sector": 0,
+      "sector_count": 8192,
+      "size_bytes": 4194304
+    },
+    "DDI": {
+      "identifier": 90,
+      "start_sector": 6144,
+      "sector_count": 2048,
+      "size_bytes": 1048576
+    },
+    "ECT": {
+      "identifier": 91,
+      "start_sector": 8192,
+      "sector_count": 0,
+      "size_bytes": null
+    },
+    "PIT": {
+      "identifier": 70,
+      "start_sector": 34,
+      "sector_count": 16,
+      "size_bytes": 8192
+    },
+    "MD5HDR": {
+      "identifier": 71,
+      "start_sector": 50,
+      "sector_count": 2048,
+      "size_bytes": 1048576
+    },
+    "EFS": {
+      "identifier": 1,
+      "start_sector": 8192,
+      "sector_count": 16384,
+      "size_bytes": 8388608
+    },
+    "SEC_EFS": {
+      "identifier": 2,
+      "start_sector": 24576,
+      "sector_count": 16384,
+      "size_bytes": 8388608
+    },
+    "STEADY": {
+      "identifier": 3,
+      "start_sector": 40960,
+      "sector_count": 8192,
+      "size_bytes": 4194304
+    },
+    "CPEFS": {
+      "identifier": 4,
+      "start_sector": 49152,
+      "sector_count": 16384,
+      "size_bytes": 8388608
+    },
+    "PARAM": {
+      "identifier": 5,
+      "start_sector": 65536,
+      "sector_count": 16384,
+      "size_bytes": 8388608
+    },
+    "BOTA": {
+      "identifier": 6,
+      "start_sector": 81920,
+      "sector_count": 196608,
+      "size_bytes": 100663296
+    },
+    "LDFW": {
+      "identifier": 7,
+      "start_sector": 278528,
+      "sector_count": 16384,
+      "size_bytes": 8388608
+    },
+    "TZSW": {
+      "identifier": 8,
+      "start_sector": 294912,
+      "sector_count": 3072,
+      "size_bytes": 1572864
+    },
+    "TZAR": {
+      "identifier": 9,
+      "start_sector": 297984,
+      "sector_count": 13312,
+      "size_bytes": 6815744
+    },
+    "EBL": {
+      "identifier": 10,
+      "start_sector": 311296,
+      "sector_count": 16384,
+      "size_bytes": 8388608
+    },
+    "KEYSTORAGE": {
+      "identifier": 11,
+      "start_sector": 327680,
+      "sector_count": 1024,
+      "size_bytes": 524288
+    },
+    "NAD_REFER": {
+      "identifier": 12,
+      "start_sector": 328704,
+      "sector_count": 2048,
+      "size_bytes": 1048576
+    },
+    "UP_PARAM": {
+      "identifier": 13,
+      "start_sector": 330752,
+      "sector_count": 8192,
+      "size_bytes": 4194304
+    },
+    "MISC": {
+      "identifier": 14,
+      "start_sector": 338944,
+      "sector_count": 4096,
+      "size_bytes": 2097152
+    },
+    "UH": {
+      "identifier": 15,
+      "start_sector": 343040,
+      "sector_count": 4096,
+      "size_bytes": 2097152
+    },
+    "UHCFG": {
+      "identifier": 16,
+      "start_sector": 347136,
+      "sector_count": 8192,
+      "size_bytes": 4194304
+    },
+    "BLCMD": {
+      "identifier": 17,
+      "start_sector": 355328,
+      "sector_count": 1024,
+      "size_bytes": 524288
+    },
+    "BOOT": {
+      "identifier": 18,
+      "start_sector": 356352,
+      "sector_count": 73728,
+      "size_bytes": 37748736
+    },
+    "RECOVERY": {
+      "identifier": 19,
+      "start_sector": 430080,
+      "sector_count": 108544,
+      "size_bytes": 55574528
+    },
+    "DTBO": {
+      "identifier": 20,
+      "start_sector": 538624,
+      "sector_count": 16384,
+      "size_bytes": 8388608
+    },
+    "RADIO": {
+      "identifier": 21,
+      "start_sector": 555008,
+      "sector_count": 102400,
+      "size_bytes": 52428800
+    },
+    "PERSISTENT": {
+      "identifier": 22,
+      "start_sector": 657408,
+      "sector_count": 1024,
+      "size_bytes": 524288
+    },
+    "VBMETA": {
+      "identifier": 23,
+      "start_sector": 658432,
+      "sector_count": 1024,
+      "size_bytes": 524288
+    },
+    "VBMETA_SYSTEM": {
+      "identifier": 24,
+      "start_sector": 659456,
+      "sector_count": 1024,
+      "size_bytes": 524288
+    },
+    "KEYREFUGE": {
+      "identifier": 25,
+      "start_sector": 660480,
+      "sector_count": 32768,
+      "size_bytes": 16777216
+    },
+    "KEYDATA": {
+      "identifier": 26,
+      "start_sector": 693248,
+      "sector_count": 32768,
+      "size_bytes": 16777216
+    },
+    "METADATA": {
+      "identifier": 27,
+      "start_sector": 726016,
+      "sector_count": 65536,
+      "size_bytes": 33554432
+    },
+    "fmp_selftest": {
+      "identifier": 28,
+      "start_sector": 791552,
+      "sector_count": 8,
+      "size_bytes": 4096
+    },
+    "RESERVED2": {
+      "identifier": 29,
+      "start_sector": 791560,
+      "sector_count": 11256,
+      "size_bytes": 5763072
+    },
+    "SUPER": {
+      "identifier": 30,
+      "start_sector": 802816,
+      "sector_count": 10485760,
+      "size_bytes": 5368709120
+    },
+    "PRISM": {
+      "identifier": 31,
+      "start_sector": 11288576,
+      "sector_count": 1228800,
+      "size_bytes": 629145600
+    },
+    "OPTICS": {
+      "identifier": 32,
+      "start_sector": 12517376,
+      "sector_count": 81920,
+      "size_bytes": 41943040
+    },
+    "CACHE": {
+      "identifier": 33,
+      "start_sector": 12599296,
+      "sector_count": 409600,
+      "size_bytes": 209715200
+    },
+    "OMR": {
+      "identifier": 34,
+      "start_sector": 13008896,
+      "sector_count": 40960,
+      "size_bytes": 20971520
+    },
+    "CP_DEBUG": {
+      "identifier": 35,
+      "start_sector": 13049856,
+      "sector_count": 10240,
+      "size_bytes": 5242880
+    },
+    "USERDATA": {
+      "identifier": 36,
+      "start_sector": 13060096,
+      "sector_count": 0,
+      "size_bytes": null
+    }
+  }
+}
