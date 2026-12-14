@@ -1373,7 +1373,8 @@ static ssize_t exynos_bts_emergent_config_write(struct file *file, const char __
 
 	struct bts_info *info = btsdev->bts_list;
 	struct bts_stat *stat;
-	int ret, scen, index, arg0, arg1;
+	int ret, scen, index;
+	unsigned int arg0, arg1;
 
 	buf_size = simple_write_to_buffer(buf, sizeof(buf) - 1, ppos, user_buf, count);
 	if (buf_size < 0)
@@ -1381,7 +1382,7 @@ static ssize_t exynos_bts_emergent_config_write(struct file *file, const char __
 
 	buf[buf_size] = '\0';
 
-	ret = sscanf(buf, "%d %d %x %x %x\n",
+	ret = sscanf(buf, "%d %d %x %x\n",
 			&scen, &index, &arg0, &arg1);
 
 	if (ret != 4) {
