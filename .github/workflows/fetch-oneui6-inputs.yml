@@ -1,0 +1,80 @@
+name: Fetch One UI 6 port inputs
+on:
+  push:
+    branches: [firmware-ci-preflight]
+    paths: [.github/workflows/fetch-oneui6-inputs.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: SM-R870
+            firmware: R870XXU1IYI1/R870OXM1IYI1/R870XXU1IYI1/R870XXU1IYI1
+            artifact: r870-iyi1-ap-input
+            member: ''
+          - model: SM-R890
+            firmware: R890XXS2JZG3/R890OXM2JZG3/R890XXS2JZG3/R890XXS2JZG3
+            artifact: r890-jzg3-super-input
+            member: super.img.lz4
+    steps:
+      - name: Install pinned Asgard release
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asgard"
+          "$RUNNER_TEMP/asgard/bin/pip" install asgard-fus==4.2.3
+          "$RUNNER_TEMP/asgard/bin/pip" freeze > "$RUNNER_TEMP/asgard-packages.txt"
+          df -h "$RUNNER_TEMP"
+      - name: Download from Samsung FUS
+        env:
+          MODEL: ${{ matrix.model }}
+          FIRMWARE: ${{ matrix.firmware }}
+          MEMBER: ${{ matrix.member }}
+        run: |
+          set -euo pipefail
+          mkdir -p inputs
+          args=(download "$MODEL" XAA --firmware "$FIRMWARE" --archive AP -o inputs --timeout 60 --quiet --manifest)
+          if [[ -n "$MEMBER" ]]; then args+=(--file "$MEMBER"); fi
+          "$RUNNER_TEMP/asgard/bin/python" -m asgard "${args[@]}"
+      - name: Validate input format and checksum
+        env:
+          MODEL: ${{ matrix.model }}
+        run: |
+          set -euo pipefail
+          if [[ "$MODEL" == SM-R870 ]]; then
+            mapfile -t aps < <(find inputs -type f -name 'AP_R870XXU1IYI1_*.tar.md5')
+            [[ ${#aps[@]} -eq 1 ]]
+            tar -tf "${aps[0]}" > inputs/AP-MEMBERS.txt
+            for name in boot dtbo vbmeta vbmeta_system metadata userdata super; do
+              grep -Fx "$name.img.lz4" inputs/AP-MEMBERS.txt
+            done
+          else
+            python3 - <<'PYCODE'
+          from pathlib import Path
+          import struct
+          images = list(Path('inputs').rglob('super.img'))
+          assert len(images) == 1, images
+          with images[0].open('rb') as f:
+              magic = f.read(4)
+              f.seek(4096)
+              lp_magic = f.read(4)
+          assert magic == struct.pack('<I', 0xed26ff3a) or lp_magic == struct.pack('<I', 0x616c4467), 'Not a sparse/raw super image'
+          print('super image format validated:', images[0].stat().st_size, 'bytes')
+          PYCODE
+          fi
+          cp "$RUNNER_TEMP/asgard-packages.txt" inputs/
+          cd inputs
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Upload verified inputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.artifact }}
+          path: inputs/
+          compression-level: 1
+          retention-days: 3
+          if-no-files-found: error

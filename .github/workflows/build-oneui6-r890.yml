@@ -1,0 +1,95 @@
+name: One UI 6 firmware port (blocked draft)
+on:
+  workflow_dispatch:
+    inputs:
+      r870_ap_url:
+        description: Direct HTTPS URL of extracted R870XXU1IYI1 AP tar.md5
+        required: true
+        type: string
+      r870_ap_sha256:
+        description: SHA256 of that AP tar.md5
+        required: true
+        type: string
+      r890_super_url:
+        description: Direct HTTPS URL of decompressed R890XXS2JZG3 super.img
+        required: true
+        type: string
+      r890_super_sha256:
+        description: SHA256 of that super.img
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    # Deliberately disabled pending the R890 integration described in
+    # ONEUI6-BUILD-BLOCKERS.md. MODEL=R870 alone does not port the firmware.
+    if: ${{ false }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      MODEL: R870
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check out the actual firmware build system
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: NoszonyLab/gw4-oneui6-downgrade
+          ref: 02a81dae857c545ea920e3dc48d7d3f06ccccbc9
+          path: firmware-builder
+          persist-credentials: false
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman curl unzip tar git lz4 e2fsprogs python3 android-sdk-libsparse-utils
+          # lpunpack must additionally be supplied from a pinned, reviewed
+          # build: installing Podman alone does not provide it.
+          command -v lpunpack
+          df -h .
+      - name: Download and verify prepared firmware inputs
+        working-directory: firmware-builder
+        env:
+          AP_URL: ${{ inputs.r870_ap_url }}
+          AP_SHA256: ${{ inputs.r870_ap_sha256 }}
+          SUPER_URL: ${{ inputs.r890_super_url }}
+          SUPER_SHA256: ${{ inputs.r890_super_sha256 }}
+        run: |
+          [[ "$AP_SHA256" =~ ^[0-9a-fA-F]{64}$ ]]
+          [[ "$SUPER_SHA256" =~ ^[0-9a-fA-F]{64}$ ]]
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' "$AP_URL" -o AP_R870XXU1IYI1_input.tar.md5
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' "$SUPER_URL" -o super.img
+          printf '%s  %s\n' "$AP_SHA256" AP_R870XXU1IYI1_input.tar.md5 "$SUPER_SHA256" super.img | sha256sum -c -
+          curl --fail --location --retry 3 https://github.com/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk -o Magisk-v31.1.apk
+          # Pin and verify the official APK checksum before enabling this job.
+      - name: Build tools, kernel, firmware and images
+        working-directory: firmware-builder
+        run: |
+          # Before enabling: integrate fork source pin, R890 defconfig,
+          # R890 DTB/DTBO assembly, and the verified R890 trustlet manifest.
+          # The unmodified sequence below builds an R870 base, not R890.
+          ./build.sh tools Magisk-v31.1.apk
+          ./build.sh toolchain
+          ./build.sh source
+          ./build.sh kernel
+          ./build.sh firmware AP_R870XXU1IYI1_input.tar.md5
+          ./build.sh trustlets super.img
+          ./build.sh magisk Magisk-v31.1.apk
+          ./build.sh images work/magisk_patched.img
+      - name: Stage firmware output
+        working-directory: firmware-builder
+        run: |
+          mkdir -p output
+          cp work/images/{boot,dtbo,vbmeta,vbmeta_system}.img output/
+          cp work/fw/{super,metadata,userdata}.img output/
+          cd output
+          sha256sum *.img > SHA256SUMS
+      - name: Upload experimental firmware images
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: oneui6-r890-experimental
+          path: firmware-builder/output/
+          compression-level: 1
+          retention-days: 3
+          if-no-files-found: error
