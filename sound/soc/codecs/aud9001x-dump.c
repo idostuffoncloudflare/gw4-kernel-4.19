@@ -318,9 +318,7 @@ static ssize_t codec_speedy_read(struct file *f,
 	memset(reg_dump, 0, sizeof(reg_dump));
 	if (g_command == COMMAND_DUMP) {
 
-		strncpy(reg_dump,
-				ADDR_INDEX_STRING,
-				sizeof(ADDR_INDEX_STRING));
+		strscpy(reg_dump, ADDR_INDEX_STRING, sizeof(reg_dump));
 
 		/* register addresses 0x00 ~ 0xFF(255) */
 		for (i = 0; i <= 255; i++) {

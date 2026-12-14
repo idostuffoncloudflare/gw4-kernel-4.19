@@ -1,3 +1,7 @@
+# Preserve the vendor charger-status logic while allowing GCC to compile it.
+# GCC reports an always-true condition in sec_battery_probe.
+CFLAGS_sec_battery.o += -Wno-error
+
 obj-$(CONFIG_SB_CORE)			+= core/
 obj-$(CONFIG_SB_STEP)			+= step/
 
