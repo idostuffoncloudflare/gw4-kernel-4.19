@@ -758,7 +758,7 @@ int abox_register_bclk_usage(struct device *dev, struct abox_data *data,
 			audif_rate = data->audif_rates[i];
 		}
 	}
-	abox_info(dev, "abox set audif_rate(%d)\n", audif_rate);
+	abox_info(dev, "abox set audif_rate(%lu)\n", audif_rate);
 	ret = clk_set_rate(data->clk_audif, audif_rate);
 	if (ret < 0)
 		abox_err(dev, "Failed to set audif clock: %d\n", ret);
@@ -990,7 +990,7 @@ static void abox_notify_cpu_gear(struct abox_data *data, unsigned int freq)
 	switch (data->calliope_state) {
 	case CALLIOPE_ENABLING:
 	case CALLIOPE_ENABLED:
-		abox_info(dev, "%s(%lu)\n", __func__, freq);
+		abox_info(dev, "%s(%u)\n", __func__, freq);
 
 		msg.ipcid = IPC_SYSTEM;
 		system_msg->msgtype = ABOX_CHANGED_GEAR;
@@ -1095,10 +1095,10 @@ static int abox_check_dram_status(struct device *dev, struct abox_data *data,
 	do {
 		//ret = regmap_read(regmap, ABOX_SYSPOWER_STATUS, &val);
 		val = readl_phys(0x13a50014);
-		abox_info(dev, "abox 0x13a50014(0x%lu), ret(%d)\n", val, ret);
+		abox_info(dev, "abox 0x13a50014(0x%x), ret(%d)\n", val, ret);
 		val &= ABOX_SYSPOWER_STATUS_MASK;
 		if (local_clock() > timeout) {
-			abox_info(dev, "abox lck(%u), timeout(%u), val(0x%lu)\n",
+			abox_info(dev, "abox lck(%llu), timeout(%llu), val(0x%x)\n",
 					local_clock(), timeout, val);
 			abox_warn(dev, "syspower status timeout: %u\n", val);
 			abox_dbg_dump_simple(dev, data,
@@ -1143,11 +1143,11 @@ void abox_request_dram_on(struct device *dev, unsigned int id, bool on)
 		}
 	}
 
-	abox_info(dev, "%s val(%lx)\n", __func__, val);
+	abox_info(dev, "%s val(%x)\n", __func__, val);
 	writel_phys(val, 0x13a50010);
 	read_val = readl_phys(0x13a50010);
 	if (val != read_val) {
-		abox_err(dev, "syspower write failed: %lx\n", read_val);
+		abox_err(dev, "syspower write failed: %x\n", read_val);
 		return;
 	}
 
@@ -3339,13 +3339,13 @@ static int abox_enable(struct device *dev)
 	abox_set_calliope_bootargs(data);
 	abox_request_dram_on(dev, DEFAULT_SYS_POWER_ID, true);
 	data->calliope_state = CALLIOPE_ENABLING;
-	abox_info(dev, "0x12863400(0x%lu)\n", readl_phys(0x12863400));
+	abox_info(dev, "0x12863400(0x%x)\n", readl_phys(0x12863400));
 	if (has_reset) {
 		abox_cpu_power(true);
 		writel_phys(0x1, 0x12863400);
 		abox_cpu_enable(true);
 	}
-	abox_info(dev, "0x12863400(0x%lu)\n", readl_phys(0x12863400));
+	abox_info(dev, "0x12863400(0x%x)\n", readl_phys(0x12863400));
 
 	data->enabled = true;
 	if (has_reset)
@@ -3565,7 +3565,7 @@ static int abox_sysmmu_fault_handler(struct iommu_domain *domain,
 	abox_dbg_print_gpr(dev, p_abox_data);
 	abox_dbg_dump_gpr(dev, p_abox_data, ABOX_DBG_DUMP_KERNEL, "sysmmu");
 	abox_dbg_dump_mem(dev, p_abox_data, ABOX_DBG_DUMP_KERNEL, "sysmmu");
-	dbg_snapshot_expire_watchdog();
+	(void)dbg_snapshot_expire_watchdog();
 
 	return 0;
 }
