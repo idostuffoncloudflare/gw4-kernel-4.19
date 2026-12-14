@@ -11,6 +11,13 @@
 #include "fips140.h"
 #include "fips140_test.h"
 
+/* Preserve the integrity code's unoptimized functions with either compiler. */
+#ifdef __clang__
+#define FIPS_NO_OPT __attribute__((optnone))
+#else
+#define FIPS_NO_OPT __attribute__((optimize("O0"), noinline))
+#endif
+
 /*
  * This function convert buildtime address to runtime, considering KASLR
  * If CONFIG_RELOCATABLE_KERNEL is set
@@ -18,7 +25,7 @@
  * @input_address - pointer to the buildtime address to be converted
  * @base_address - (*base_address - base_address) is kernel offset with KASLR
  */
-__attribute__((optnone)) static
+FIPS_NO_OPT static
 __u64 get_real_address(const __u64 *input_address, const __u64 *base_address)
 {
 	__u64 runtime_address = (__u64) base_address;
@@ -31,7 +38,7 @@ __u64 get_real_address(const __u64 *input_address, const __u64 *base_address)
 	return (__u64)((*input_address) + kernel_offset);
 }
 
-__attribute__((optnone)) static __u64 return_value_from_pointer(const __u64 *input_address)
+FIPS_NO_OPT static __u64 return_value_from_pointer(const __u64 *input_address)
 {
 	return *input_address;
 }
@@ -133,7 +140,7 @@ update_hash(struct shash_desc *desc, unsigned char *start_addr, unsigned int siz
 	return 0;
 }
 
-__attribute__((optnone)) int
+FIPS_NO_OPT int
 do_integrity_check(void)
 {
 	unsigned int i, rows;
