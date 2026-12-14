@@ -43,7 +43,11 @@ with tempfile.TemporaryDirectory() as t:
     assert prop(dtb,'/cpus/cpu@0001','reg')=='0 256'
     table=(images/'dtbo.img').read_bytes()
     magic,total,hdr,es,count,entries,page,version=struct.unpack_from('>8I',table)
-    assert (magic,hdr,es,count,entries,page,version)==(0xd7b7ab1e,32,32,7,32,2048,0)
+    assert (magic,hdr,es,entries,page,version)==(0xd7b7ab1e,32,32,32,2048,0)
+    assert 1 <= count <= 32
+    original=(w/'fw/dtbo.img').read_bytes()
+    assert table[:total]==original[:total], 'DTBO differs from the exact R890 firmware'
+    assert not any(table[total:]), 'Unexpected DTBO footer'
     expected=0
     for i in range(count):
         size,offset,id,rev,start,end,_,_=struct.unpack_from('>8I',table,entries+i*es)
@@ -54,5 +58,5 @@ with tempfile.TemporaryDirectory() as t:
         run('fdtoverlay','-i',dtb,'-o',merged,overlay)
         assert 'WISEBL' in prop(merged,'/','model'), 'Wrong board overlay'
         assert prop(merged,'/cpus/cpu@0001','reg')=='0 256'
-    assert expected==256
-print('Validated image sizes, R890 configuration, Magisk/module overlay, rev2 base DTB and all seven R890 DTBO entries')
+    assert expected > 15
+print('Validated image sizes, R890 configuration, Magisk/module overlay, rev2 base DTB and all stock R890 DTBO entries')
