@@ -1930,7 +1930,7 @@ static int exynos_devfreq_suspend(struct device *dev)
 
 			if (abox_freq > data->devfreq_profile.suspend_freq) {
 				data->devfreq->str_freq = abox_freq;
-				dev_info(dev, "devfreq_type:%d, changed str_freq by abox:%u\n",
+				dev_info(dev, "devfreq_type:%d, changed str_freq by abox:%lu\n",
 						data->devfreq_type, abox_freq);
 			}
 		}

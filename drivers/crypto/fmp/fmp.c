@@ -240,7 +240,7 @@ static int fmplib_set_disk_key(struct exynos_fmp *fmp, u8 *key, u32 key_size)
 	    exynos_smc(SMC_CMD_FMP_DISK_KEY_STORED, 0, virt_to_phys(key),
 		       key_size);
 	if (ret) {
-		pr_err("%s: Fail to set FMP disk key. ret = %d\n", __func__,
+		pr_err("%s: Fail to set FMP disk key. ret = %llu\n", __func__,
 		       ret);
 		fmp->status_disk_key = KEY_ERROR;
 		return -EINVAL;
@@ -255,7 +255,7 @@ static int fmplib_clear_disk_key(struct exynos_fmp *fmp)
 
 	ret = exynos_smc(SMC_CMD_FMP_DISK_KEY_CLEAR, 0, 0, 0);
 	if (ret) {
-		pr_err("%s: Fail to clear FMP disk key. ret = %d\n",
+		pr_err("%s: Fail to clear FMP disk key. ret = %llu\n",
 		       __func__, ret);
 		fmp->status_disk_key = KEY_ERROR;
 		return -EPERM;
@@ -294,7 +294,7 @@ static void fmp_dumpsfr(void)
 	u64 fmp_sec = exynos_smc(SMC_CMD_FMP_SMU_DUMP, 0, 0, 0x10);
 	u64 fmp_ver = exynos_smc(SMC_CMD_FMP_SMU_DUMP, 0, 0, 0x1c);
 
-	pr_info("%s: sec:%x, ver:%x\n", __func__, fmp_sec, fmp_ver);
+	pr_info("%s: sec:%llx, ver:%llx\n", __func__, fmp_sec, fmp_ver);
 }
 
 int gnum3;
@@ -584,7 +584,7 @@ int exynos_fmp_smu_abort(int id)
 
 	ret = exynos_smc(SMC_CMD_SMU, SMU_ABORT, id, 0);
 	if (ret)
-		pr_err("%s: Fail smc call. ret(%d)\n", __func__, ret);
+		pr_err("%s: Fail smc call. ret(%llu)\n", __func__, ret);
 
 	return ret;
 }
@@ -709,7 +709,7 @@ int exynos_fmp_sec_cfg(int fmp_id, int smu_id, bool init)
 	if (fmp_id != SMU_ID_MAX) {
 		ret = exynos_smc(SMC_CMD_FMP_SECURITY, 0, fmp_id, CFG_DESCTYPE_3);
 		if (ret)
-			pr_err("%s: Fail smc call for FMP_SECURITY. ret(%d)\n",
+			pr_err("%s: Fail smc call for FMP_SECURITY. ret(%llu)\n",
 					__func__, ret);
 	}
 
@@ -721,7 +721,7 @@ int exynos_fmp_sec_cfg(int fmp_id, int smu_id, bool init)
 			ret = exynos_smc(SMC_CMD_FMP_SMU_RESUME, 0, smu_id, 0);
 
 		if (ret)
-			pr_err("%s: Fail smc call for SMU_INIT/RESUME. ret(%d)\n",
+			pr_err("%s: Fail smc call for SMU_INIT/RESUME. ret(%llu)\n",
 					__func__, ret);
 	}
 	if (ret)
