@@ -24,9 +24,15 @@ jobs:
           sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 update
           sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 install -y gcc-aarch64-linux-gnu bc libssl-dev flex bison libelf-dev
       - name: Configure
-        run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=aarch64-linux-gnu-gcc r890_defconfig
+        run: |
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=aarch64-linux-gnu-gcc r890_defconfig
+          # Match the upstream branch: these rev2 hypervisor clients are incompatible.
+          for opt in UH RKP KDP KDP_CRED KDP_NS KDP_DMAP; do
+            scripts/config --disable "$opt"
+          done
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=aarch64-linux-gnu-gcc olddefconfig
       - name: Build kernel and device trees
-        run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=aarch64-linux-gnu-gcc HOSTCFLAGS=-fcommon -j$(nproc) Image dtbs
+        run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC=aarch64-linux-gnu-gcc HOSTCFLAGS=-fcommon KCFLAGS=-Wno-error=format-zero-length -j$(nproc) Image dtbs
       - name: Upload kernel and device trees
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
