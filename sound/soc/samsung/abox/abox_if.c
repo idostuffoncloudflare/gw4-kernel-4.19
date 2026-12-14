@@ -152,7 +152,7 @@ static int abox_if_hw_free(struct snd_pcm_substream *substream,
 		/* time of 1 frame in us */
 		time = DIV_ROUND_UP(USEC_PER_SEC, data->config[ABOX_IF_RATE]);
 		udelay(time);
-		abox_info(dev, "delayed stop: %dus\n", time);
+		abox_info(dev, "delayed stop: %luus\n", time);
 	}
 
 	return 0;

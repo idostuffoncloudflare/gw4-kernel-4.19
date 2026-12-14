@@ -230,7 +230,7 @@ int gpex_dvfs_disable()
 	return gpu_dvfs_on_off(false);
 }
 
-static int gpu_dvfs_handler_init()
+static int gpu_dvfs_handler_init(void)
 {
 	if (!dvfs.status)
 		dvfs.status = true;
@@ -243,7 +243,7 @@ static int gpu_dvfs_handler_init()
 	return 0;
 }
 
-static int gpu_dvfs_handler_deinit()
+static int gpu_dvfs_handler_deinit(void)
 {
 	if (dvfs.status)
 		dvfs.status = false;
