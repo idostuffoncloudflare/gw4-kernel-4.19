@@ -21,3 +21,16 @@ charging and suspend require actual hardware testing and boot logs.
 Provenance: firmware input Actions run 49415919841; Samsung FUS via Asgard
 4.2.3. SHA256SUMS records each output image. The trustlet manifest is generated
 from that checksummed R890 donor; it is not an independent signature check.
+
+## Verified build result
+
+GitHub Actions run 49419061704 completed successfully for build commit
+9a243734. Exact R890 IYI1 AP download, R890 JZG3 trustlet extraction, full Clang
+kernel/module build, image assembly, static validation and artifact upload
+all passed. Artifact: r890-oneui6-experimental (ID 16823098859, 2727809590 bytes).
+The later documentation commit records the JZG3 PIT verification separately.
+
+The output contains boot.img, dtbo.img, vbmeta.img, vbmeta_system.img,
+super.img, metadata.img and userdata.img, with SHA256SUMS and kernel/trustlet
+provenance. No on-watch boot or hardware test has been performed. No images
+were flashed by this workflow or this task.
