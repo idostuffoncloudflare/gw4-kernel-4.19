@@ -17,3 +17,15 @@ its s5e5515 base DTB. Neither a full kernel build nor operation on the watch has
 been verified. The workflow produces a kernel Image and separate DTB/DTBO files,
 not a flashable boot image or DTBO partition image. A successful build alone does
 not prove bootability.
+
+## AsteroidOS (`r890-asteroid-bl2`)
+
+`r890-port` merged with `r870-asteroid-bl2`: the options systemd, LXC and BlueZ
+need are in the R890 defconfigs too, with the binderfs, Mali, pidfd and pstore
+changes. One kernel runs One UI and AsteroidOS.
+
+The touch controller of the R890 has no touch bezel. `bezel_enable` is refused
+and wheel events are dropped, since `wheel_dev` does not exist on this model.
+The bezel that turns is `detent_bezel` of the sensor hub driver.
+
+Not tested on a watch.

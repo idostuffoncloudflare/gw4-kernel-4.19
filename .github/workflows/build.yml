@@ -4,8 +4,8 @@ name: Build
 # r870-android-bl2-20261129.1 publishes it as a release. main is only compiled.
 on:
   push:
-    branches: [main, r870-android-bl2, r860-android-bl2, r870-asteroid-bl2]
-    tags: ['r870-android-bl2-*', 'r860-android-bl2-*', 'r870-asteroid-bl2-*']
+    branches: [main, r870-android-bl2, r860-android-bl2, r870-asteroid-bl2, r890-asteroid-bl2]
+    tags: ['r870-android-bl2-*', 'r860-android-bl2-*', 'r870-asteroid-bl2-*', 'r890-asteroid-bl2-*']
     paths-ignore: ['**.md']
   workflow_dispatch:
 
@@ -73,6 +73,7 @@ jobs:
           set -euo pipefail
           case $GITHUB_REF_NAME in
               r870-*) defconfig=exynos5515-freshbl_defconfig ;;
+              r890-*) defconfig=r890_defconfig ;;
               *) defconfig=exynos5515-freshbs_defconfig ;;
           esac
           kmake() {
