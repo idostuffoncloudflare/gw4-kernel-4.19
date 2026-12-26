@@ -2189,8 +2189,8 @@ static void hideep_read_event(struct hideep_t *ts)
 						input_report_rel(ts->wheel_dev, REL_WHEEL, BZ_CC);
 						input_report_abs(ts->wheel_dev, ABS_MISC, (angle - 1) * 2);
 					}
+					input_sync(ts->wheel_dev);
 				}
-				input_sync(ts->wheel_dev);
 			}
 #endif
 			break;
