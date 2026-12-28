@@ -3640,8 +3640,8 @@ static void decon_boot_splash_draw(u32 *px, int w, int h)
 #define DECON_SPLASH_HAVE_IMAGE
 #endif
 
-/* the framebuffer holds the RGB565 splash image instead of BGRA */
-static bool decon_splash_rgb565;
+/* the framebuffer holds the splash image instead of the power symbol */
+static bool decon_splash_image_on;
 
 static bool decon_boot_splash_image(void *vaddr, int w, int h)
 {
@@ -3668,10 +3668,22 @@ static bool decon_boot_splash_image(void *vaddr, int w, int h)
 			zlib_inflateEnd(&s);
 		}
 	}
-	/* inflate into normal memory, then one copy into the framebuffer */
-	if (ret == Z_STREAM_END && s.total_out == len)
-		memcpy(vaddr, buf, len);
-	else
+	/*
+	 * Inflate into normal memory, then widen to BGRA: the framebuffer keeps
+	 * the format that it has with the power symbol, for what comes after.
+	 */
+	if (ret == Z_STREAM_END && s.total_out == len) {
+		const u16 *in = buf;
+		u32 *px = vaddr;
+		size_t i;
+
+		for (i = 0; i < len / 2; i++) {
+			u32 c = in[i], r = c >> 11, g = c >> 5 & 63, b = c & 31;
+
+			px[i] = 0xff000000 | (r << 3 | r >> 2) << 16 |
+				(g << 2 | g >> 4) << 8 | (b << 3 | b >> 2);
+		}
+	} else
 		decon_warn("boot splash image does not decompress (%d)\n", ret);
 	vfree(s.workspace);
 	vfree(buf);
@@ -3735,12 +3747,12 @@ static int decon_fb_alloc_memory(struct decon_device *decon, struct decon_win *w
 		}
 	}
 #if IS_ENABLED(CONFIG_EXYNOS_DECON_BOOT_SPLASH)
-	decon_splash_rgb565 = decon_boot_splash_image(vaddr, lcd_info->xres,
+	decon_splash_image_on = decon_boot_splash_image(vaddr, lcd_info->xres,
 			lcd_info->yres);
-	if (!decon_splash_rgb565)
+	if (!decon_splash_image_on)
 		decon_boot_splash_draw(vaddr, lcd_info->xres, lcd_info->yres);
 	decon_info("boot splash: %s\n",
-			decon_splash_rgb565 ? "image" : "power symbol");
+			decon_splash_image_on ? "image" : "power symbol");
 #endif
 
 	fbi->screen_base = vaddr;
@@ -4378,10 +4390,6 @@ boot_splash:
 	memset(&config, 0, sizeof(struct decon_win_config));
 	config.dpp_parm.addr[0] = fbinfo->fix.smem_start;
 	config.format = DECON_PIXEL_FORMAT_BGRA_8888;
-#if IS_ENABLED(CONFIG_EXYNOS_DECON_BOOT_SPLASH)
-	if (decon_splash_rgb565)
-		config.format = DECON_PIXEL_FORMAT_RGB_565;
-#endif
 	config.src.w = fbinfo->var.xres;
 	config.src.h = fbinfo->var.yres;
 	config.src.f_w = fbinfo->var.xres;
