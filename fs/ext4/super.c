@@ -5133,6 +5133,20 @@ static int ext4_load_journal(struct super_block *sb,
 			return -EINVAL;
 	}
 
+	/*
+	 * Android's first-stage init maps the root of a DSU slot read-only. A
+	 * Linux system in the slot makes it writable later, so after an unclean
+	 * shutdown its journal needs a replay here, or the root never mounts
+	 * again. Images that are never written have no journal to replay.
+	 */
+	if (ext4_has_feature_journal_needs_recovery(sb) && !journal_devnum &&
+	    bdev_read_only(sb->s_bdev) &&
+	    !strncmp(sb->s_id, "dm-", 3)) {
+		ext4_msg(sb, KERN_INFO, "read-only mapping made writable for "
+				"journal recovery");
+		set_device_ro(sb->s_bdev, 0);
+	}
+
 	journal_dev_ro = bdev_read_only(journal->j_dev);
 	really_read_only = bdev_read_only(sb->s_bdev) | journal_dev_ro;
 
